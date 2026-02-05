@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 Overtime Hero Wheel</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            transition: background 0.6s ease;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(255, 215, 0, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Themes - Modern Luxury Palettes */
+        body.office-theme {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        }
+
+        body.casino-theme {
+            background: linear-gradient(135deg, #2d1b3d 0%, #1a0933 50%, #120524 100%);
+        }
+
+        body.anime-theme {
+            background: linear-gradient(135deg, #0a192f 0%, #172a45 50%, #1e3a5f 100%);
+        }
+
+        body.gameshow-theme {
+            background: linear-gradient(135deg, #2c1810 0%, #1a0f0a 50%, #3d2817 100%);
+        }
+
+        #app {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 30px;
+            min-height: 100vh;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 50px;
+            position: relative;
+        }
+
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 4.5em;
+            font-weight: 900;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 50%, #ffd700 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+            letter-spacing: 2px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .header h1::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #ffd700, transparent);
+        }
+
+        .header p {
+            font-size: 1.3em;
+            font-weight: 300;
+            letter-spacing: 3px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 215, 0, 0.7));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-transform: uppercase;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 35px;
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                0 0 0 1px rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 215, 0, 0.1);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.05), transparent);
+            transition: left 0.6s;
+        }
+
+        .card:hover::before {
+            left: 100%;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 
+                0 16px 48px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.15),
+                0 0 0 1px rgba(255, 215, 0, 0.2);
+        }
+
+        .card h2 {
+            margin-bottom: 25px;
+            color: #ffd700;
+            font-size: 1.6em;
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 10px rgba(255, 215, 0, 0.3);
+        }
+
+        /* Player Management */
+        .player-input {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .player-input input {
+            flex: 1;
+            padding: 16px 20px;
+            border: 2px solid rgba(255, 215, 0, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            font-size: 1em;
+            color: #fff;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .player-input input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .player-input input:focus {
+            outline: none;
+            border-color: #ffd700;
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.2);
+        }
+
+        .btn {
+            padding: 16px 28px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            color: #1a1a2e;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.5);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .btn-danger:hover {
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.5);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(72, 187, 120, 0.3);
+        }
+
+        .player-list {
+            list-style: none;
+            margin-top: 20px;
+        }
+
+        .player-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            background: rgba(255, 255, 255, 0.03);
+            margin-bottom: 10px;
+            border-radius: 12px;
+            border-left: 3px solid #ffd700;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 215, 0, 0.1);
+        }
+
+        .player-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateX(5px);
+            border-left-color: #ffed4e;
+            box-shadow: 0 4px 12px rgba(255, 215, 0, 0.2);
+        }
+
+        .player-name {
+            font-weight: 600;
+            color: #ffffff;
+            font-size: 1.05em;
+            letter-spacing: 0.5px;
+        }
+
+        .player-stats {
+            font-size: 0.9em;
+            color: rgba(255, 215, 0, 0.7);
+            margin-left: 10px;
+            font-weight: 500;
+        }
+
+        /* Wheel Container */
+        .wheel-container {
+            text-align: center;
+            padding: 50px 20px;
+        }
+
+        .wheel {
+            width: 450px;
+            height: 450px;
+            margin: 0 auto 40px;
+            position: relative;
+            border-radius: 50%;
+            box-shadow: 
+                0 0 0 20px rgba(255, 255, 255, 0.05),
+                0 0 0 22px rgba(255, 215, 0, 0.3),
+                0 0 60px rgba(255, 215, 0, 0.4),
+                inset 0 0 60px rgba(0, 0, 0, 0.3);
+            transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+            background: radial-gradient(circle at center, rgba(255, 215, 0, 0.1) 0%, transparent 70%);
+        }
+
+        .wheel.spinning {
+            animation: spin 3s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(1800deg); }
+        }
+
+        .wheel-segment {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            transform-origin: 100% 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.15em;
+            color: white;
+            text-shadow: 
+                2px 2px 4px rgba(0,0,0,0.5),
+                0 0 10px rgba(0,0,0,0.3);
+            clip-path: polygon(0 0, 100% 0, 100% 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 0.5px;
+        }
+
+        .wheel-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5em;
+            box-shadow: 
+                0 0 30px rgba(255, 215, 0, 0.6),
+                inset 0 2px 0 rgba(255, 255, 255, 0.3),
+                inset 0 -2px 8px rgba(0, 0, 0, 0.2);
+            z-index: 10;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .wheel-pointer {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 25px solid transparent;
+            border-right: 25px solid transparent;
+            border-top: 50px solid #ffd700;
+            filter: drop-shadow(0 5px 10px rgba(255, 215, 0, 0.5));
+            z-index: 20;
+        }
+
+        .wheel-pointer::after {
+            content: '';
+            position: absolute;
+            top: -50px;
+            left: -25px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+        }
+
+        .spin-btn {
+            padding: 24px 60px;
+            font-size: 1.6em;
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 50%, #ffd700 100%);
+            background-size: 200% 100%;
+            color: #1a1a2e;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 800;
+            box-shadow: 
+                0 10px 40px rgba(255, 215, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.5);
+            font-family: 'Playfair Display', serif;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .spin-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.5s;
+        }
+
+        .spin-btn:hover::before {
+            left: 100%;
+        }
+
+        .spin-btn:hover:not(:disabled) {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 
+                0 15px 50px rgba(255, 215, 0, 0.6),
+                inset 0 1px 0 rgba(255, 255, 255, 0.6);
+            background-position: 100% 0;
+        }
+
+        .spin-btn:active:not(:disabled) {
+            transform: translateY(-2px) scale(0.98);
+        }
+
+        .spin-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Result Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.95) 0%, rgba(22, 33, 62, 0.95) 100%);
+            backdrop-filter: blur(20px);
+            padding: 60px;
+            border-radius: 30px;
+            text-align: center;
+            max-width: 600px;
+            animation: slideUp 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 
+                0 30px 90px rgba(0, 0, 0, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                0 0 0 1px rgba(255, 215, 0, 0.3);
+            border: 2px solid rgba(255, 215, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .modal-content::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 215, 0, 0.1) 0%, transparent 70%);
+            animation: rotate 10s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100px) scale(0.9);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .result-emoji {
+            font-size: 6em;
+            margin-bottom: 25px;
+            animation: bounce 0.8s ease;
+            filter: drop-shadow(0 0 30px rgba(255, 215, 0, 0.5));
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.1) rotate(-5deg); }
+            50% { transform: scale(1.2) rotate(5deg); }
+            75% { transform: scale(1.1) rotate(-5deg); }
+        }
+
+        .result-title {
+            font-size: 1.8em;
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            position: relative;
+            z-index: 1;
+        }
+
+        .result-name {
+            font-size: 3.5em;
+            font-weight: 900;
+            color: #ffffff;
+            margin-bottom: 25px;
+            text-shadow: 
+                0 0 30px rgba(255, 215, 0, 0.5),
+                0 4px 10px rgba(0, 0, 0, 0.3);
+            font-family: 'Playfair Display', serif;
+            letter-spacing: 3px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .result-message {
+            font-size: 1.4em;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 215, 0, 0.7));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 35px;
+            font-style: italic;
+            font-weight: 500;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Settings */
+        .settings {
+            margin-top: 20px;
+        }
+
+        .setting-item {
+            margin-bottom: 20px;
+        }
+
+        .setting-item label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.95em;
+            letter-spacing: 0.5px;
+        }
+
+        .setting-item select {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid rgba(255, 215, 0, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            font-size: 1em;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .setting-item select:focus {
+            outline: none;
+            border-color: #ffd700;
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.2);
+        }
+
+        .setting-item select option {
+            background: #1a1a2e;
+            color: #fff;
+            padding: 10px;
+        }
+
+        /* History */
+        .history-list {
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .history-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .history-list::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        .history-list::-webkit-scrollbar-thumb {
+            background: rgba(255, 215, 0, 0.3);
+            border-radius: 10px;
+        }
+
+        .history-list::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 215, 0, 0.5);
+        }
+
+        .history-item {
+            padding: 16px 20px;
+            background: rgba(255, 255, 255, 0.03);
+            margin-bottom: 10px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255, 215, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .history-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 215, 0, 0.3);
+            transform: translateX(5px);
+        }
+
+        .history-item strong {
+            color: #ffd700;
+            font-size: 1.05em;
+        }
+
+        .history-date {
+            font-size: 0.85em;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 4px;
+        }
+
+        /* Statistics */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid rgba(255, 215, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 215, 0, 0.2);
+            border-color: rgba(255, 215, 0, 0.3);
+        }
+
+        .stat-name {
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+
+        .stat-count {
+            font-size: 2.5em;
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 900;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+            color: rgba(255, 255, 255, 0.9);
+            transition: color 0.3s ease;
+        }
+
+        .checkbox-label:hover {
+            color: #ffd700;
+        }
+
+        .checkbox-label input {
+            margin-right: 12px;
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+            accent-color: #ffd700;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .empty-state-icon {
+            font-size: 4.5em;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .empty-state p {
+            font-size: 1.05em;
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body class="office-theme">
+    <div id="app">
+        <div class="header">
+            <h1>🎮 Overtime Hero Wheel</h1>
+            <p>Fair & Fun Overtime Selection System</p>
+        </div>
+
+        <div class="container">
+            <!-- Left Panel: Player Management & Settings -->
+            <div>
+                <div class="card">
+                    <h2>👥 Players</h2>
+                    <div class="player-input">
+                        <input 
+                            v-model="newPlayerName" 
+                            @keyup.enter="addPlayer"
+                            placeholder="Enter player name..."
+                            type="text"
+                        >
+                        <button class="btn btn-primary" @click="addPlayer">Add</button>
+                    </div>
+                    
+                    <ul class="player-list" v-if="players.length > 0">
+                        <li v-for="(player, index) in players" :key="index" class="player-item">
+                            <div>
+                                <span class="player-name">{{ player.name }}</span>
+                                <span class="player-stats">
+                                    ({{ getPlayerOvertimeCount(player.name) }} times)
+                                </span>
+                            </div>
+                            <button class="btn btn-danger" @click="removePlayer(index)" style="padding: 8px 16px;">
+                                ✕
+                            </button>
+                        </li>
+                    </ul>
+                    
+                    <div v-else class="empty-state">
+                        <div class="empty-state-icon">👤</div>
+                        <p>No players yet. Add some names to get started!</p>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top: 20px;">
+                    <h2>⚙️ Settings</h2>
+                    
+                    <div class="settings">
+                        <div class="setting-item">
+                            <label>Theme</label>
+                            <select v-model="selectedTheme" @change="changeTheme">
+                                <option value="office-theme">🏢 Office</option>
+                                <option value="casino-theme">🎰 Casino</option>
+                                <option value="anime-theme">🌸 Anime</option>
+                                <option value="gameshow-theme">🎪 Game Show</option>
+                            </select>
+                        </div>
+
+                        <div class="setting-item">
+                            <label class="checkbox-label">
+                                <input type="checkbox" v-model="fairnessMode">
+                                Fairness Protection Mode
+                            </label>
+                            <small style="color: rgba(255, 215, 0, 0.6); display: block; margin-top: 8px; margin-left: 34px; font-size: 0.9em;">
+                                Reduces chance if selected recently
+                            </small>
+                        </div>
+
+                        <div class="setting-item">
+                            <label class="checkbox-label">
+                                <input type="checkbox" v-model="soundEnabled">
+                                Sound Effects
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Wheel -->
+            <div class="card">
+                <div class="wheel-container">
+                    <h2>🎯 Spin the Wheel</h2>
+                    
+                    <div v-if="players.length < 2" class="empty-state">
+                        <div class="empty-state-icon">🎡</div>
+                        <p>Add at least 2 players to start!</p>
+                    </div>
+
+                    <div v-else style="position: relative;">
+                        <div class="wheel-pointer"></div>
+                        <div 
+                            class="wheel" 
+                            :class="{ spinning: isSpinning }"
+                            :style="{ transform: `rotate(${finalRotation}deg)` }"
+                        >
+                            <div 
+                                v-for="(player, index) in players" 
+                                :key="index"
+                                class="wheel-segment"
+                                :style="{
+                                    transform: `rotate(${(360 / players.length) * index}deg)`,
+                                    background: getSegmentColor(index)
+                                }"
+                            >
+                                <span :style="{ 
+                                    transform: `rotate(${360 / players.length / 2}deg) translateX(-20px)`,
+                                    display: 'block'
+                                }">
+                                    {{ player.name }}
+                                </span>
+                            </div>
+                            <div class="wheel-center">🎯</div>
+                        </div>
+
+                        <button 
+                            class="spin-btn" 
+                            @click="spinWheel"
+                            :disabled="isSpinning || players.length < 2"
+                        >
+                            {{ isSpinning ? '🌀 Spinning...' : '▶️ SPIN!' }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- History & Stats -->
+        <div class="container">
+            <div class="card">
+                <h2>📊 Statistics</h2>
+                <div v-if="history.length > 0" class="stats-grid">
+                    <div v-for="stat in getStatistics()" :key="stat.name" class="stat-card">
+                        <div class="stat-name">{{ stat.name }}</div>
+                        <div class="stat-count">{{ stat.count }}</div>
+                    </div>
+                </div>
+                <div v-else class="empty-state">
+                    <div class="empty-state-icon">📈</div>
+                    <p>No data yet. Spin the wheel to see statistics!</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>📜 History</h2>
+                <button 
+                    v-if="history.length > 0" 
+                    class="btn btn-danger" 
+                    @click="clearHistory"
+                    style="margin-bottom: 15px;"
+                >
+                    Clear History
+                </button>
+                <div class="history-list">
+                    <div v-for="(item, index) in history.slice().reverse()" :key="index" class="history-item">
+                        <div>
+                            <strong>{{ item.name }}</strong>
+                            <div class="history-date">{{ formatDate(item.date) }}</div>
+                        </div>
+                        <div>🏆</div>
+                    </div>
+                </div>
+                <div v-if="history.length === 0" class="empty-state">
+                    <div class="empty-state-icon">📋</div>
+                    <p>No history yet. Start spinning!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Modal -->
+        <div v-if="showResult" class="modal-overlay" @click="closeResult">
+            <div class="modal-content" @click.stop>
+                <div class="result-emoji">🎉</div>
+                <div class="result-title">Today's Overtime Hero</div>
+                <div class="result-name">{{ selectedPlayer }}</div>
+                <div class="result-message">{{ funMessage }}</div>
+                <button class="btn btn-primary" @click="closeResult" style="padding: 18px 50px; font-size: 1.3em; position: relative; z-index: 1;">
+                    ✨ Got It!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return {
+                    players: [],
+                    newPlayerName: '',
+                    isSpinning: false,
+                    showResult: false,
+                    selectedPlayer: '',
+                    funMessage: '',
+                    history: [],
+                    selectedTheme: 'office-theme',
+                    fairnessMode: false,
+                    soundEnabled: false,
+                    finalRotation: 0,
+                    funMessages: [
+                        "🌟 Customer Guardian Selected!",
+                        "🦸 Night Shift MVP!",
+                        "⚡ Legend Mode Activated!",
+                        "🏆 Today's Champion!",
+                        "💪 The Chosen One!",
+                        "🎯 Mission Accepted!",
+                        "🔥 Power Player On Duty!",
+                        "⭐ Star of the Evening!",
+                        "🚀 Hero Status Unlocked!",
+                        "💎 Diamond Warrior Selected!"
+                    ],
+                    segmentColors: [
+                        'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                        'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+                        'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+                        'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
+                        'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
+                        'linear-gradient(135deg, #30cfd0 0%, #330867 100%)',
+                        'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)',
+                        'linear-gradient(135deg, #ff9a56 0%, #ff6a88 100%)',
+                        'linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)',
+                        'linear-gradient(135deg, #ff6e7f 0%, #bfe9ff 100%)',
+                        'linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%)',
+                        'linear-gradient(135deg, #f8b195 0%, #f67280 100%)'
+                    ]
+                };
+            },
+            mounted() {
+                this.loadData();
+            },
+            methods: {
+                addPlayer() {
+                    const name = this.newPlayerName.trim();
+                    if (name && !this.players.find(p => p.name.toLowerCase() === name.toLowerCase())) {
+                        this.players.push({ name });
+                        this.newPlayerName = '';
+                        this.saveData();
+                    }
+                },
+                removePlayer(index) {
+                    this.players.splice(index, 1);
+                    this.saveData();
+                },
+                spinWheel() {
+                    if (this.isSpinning || this.players.length < 2) return;
+
+                    this.isSpinning = true;
+                    
+                    // Play sound
+                    if (this.soundEnabled) {
+                        this.playSpinSound();
+                    }
+
+                    // Calculate winner with fairness mode
+                    let winner;
+                    if (this.fairnessMode) {
+                        winner = this.selectWithFairness();
+                    } else {
+                        winner = this.players[Math.floor(Math.random() * this.players.length)];
+                    }
+
+                    // Calculate rotation
+                    const winnerIndex = this.players.indexOf(winner);
+                    const segmentAngle = 360 / this.players.length;
+                    const targetAngle = (winnerIndex * segmentAngle) + (segmentAngle / 2);
+                    const spinRotations = 1800; // 5 full rotations
+                    const finalAngle = spinRotations + (360 - targetAngle);
+                    
+                    this.finalRotation = finalAngle;
+
+                    // Show result after animation
+                    setTimeout(() => {
+                        this.selectedPlayer = winner.name;
+                        this.funMessage = this.funMessages[Math.floor(Math.random() * this.funMessages.length)];
+                        this.showResult = true;
+                        this.isSpinning = false;
+
+                        // Add to history
+                        this.history.push({
+                            name: winner.name,
+                            date: new Date().toISOString()
+                        });
+                        this.saveData();
+
+                        // Play win sound
+                        if (this.soundEnabled) {
+                            this.playWinSound();
+                        }
+                    }, 3000);
+                },
+                selectWithFairness() {
+                    // Get recent selections (last 3)
+                    const recentSelections = this.history.slice(-3).map(h => h.name);
+                    
+                    // Create weighted list
+                    let weightedPlayers = [];
+                    this.players.forEach(player => {
+                        const recentCount = recentSelections.filter(name => name === player.name).length;
+                        const weight = Math.max(1, 4 - recentCount); // More recent = lower weight
+                        
+                        for (let i = 0; i < weight; i++) {
+                            weightedPlayers.push(player);
+                        }
+                    });
+
+                    return weightedPlayers[Math.floor(Math.random() * weightedPlayers.length)];
+                },
+                closeResult() {
+                    this.showResult = false;
+                },
+                getSegmentColor(index) {
+                    return this.segmentColors[index % this.segmentColors.length];
+                },
+                changeTheme() {
+                    document.body.className = this.selectedTheme;
+                    this.saveData();
+                },
+                getPlayerOvertimeCount(playerName) {
+                    return this.history.filter(h => h.name === playerName).length;
+                },
+                getStatistics() {
+                    const stats = {};
+                    this.history.forEach(item => {
+                        stats[item.name] = (stats[item.name] || 0) + 1;
+                    });
+
+                    return Object.entries(stats)
+                        .map(([name, count]) => ({ name, count }))
+                        .sort((a, b) => b.count - a.count);
+                },
+                formatDate(dateString) {
+                    const date = new Date(dateString);
+                    return date.toLocaleString();
+                },
+                clearHistory() {
+                    if (confirm('Are you sure you want to clear all history?')) {
+                        this.history = [];
+                        this.saveData();
+                    }
+                },
+                saveData() {
+                    const data = {
+                        players: this.players,
+                        history: this.history,
+                        selectedTheme: this.selectedTheme,
+                        fairnessMode: this.fairnessMode,
+                        soundEnabled: this.soundEnabled
+                    };
+                    localStorage.setItem('overtimeHeroData', JSON.stringify(data));
+                },
+                loadData() {
+                    const saved = localStorage.getItem('overtimeHeroData');
+                    if (saved) {
+                        const data = JSON.parse(saved);
+                        this.players = data.players || [];
+                        this.history = data.history || [];
+                        this.selectedTheme = data.selectedTheme || 'office-theme';
+                        this.fairnessMode = data.fairnessMode || false;
+                        this.soundEnabled = data.soundEnabled || false;
+                        this.changeTheme();
+                    }
+                },
+                playSpinSound() {
+                    // Create a simple audio context for sound effects
+                    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    
+                    oscillator.frequency.value = 400;
+                    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                    
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.5);
+                },
+                playWinSound() {
+                    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    
+                    // Play a celebratory chord
+                    [523.25, 659.25, 783.99].forEach((freq, i) => {
+                        const oscillator = audioContext.createOscillator();
+                        const gainNode = audioContext.createGain();
+                        
+                        oscillator.connect(gainNode);
+                        gainNode.connect(audioContext.destination);
+                        
+                        oscillator.frequency.value = freq;
+                        gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 1);
+                        
+                        oscillator.start(audioContext.currentTime + (i * 0.1));
+                        oscillator.stop(audioContext.currentTime + 1);
+                    });
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>

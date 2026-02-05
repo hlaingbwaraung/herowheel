@@ -1,0 +1,36 @@
+export const FUN_MESSAGES = [
+  "🥹 帰宅ボタン壊れました係！",
+  "🦸 今日のMVP",
+  "⚡ レジェンドモード発動！",
+  "🏆 本日のチャンピオン！",
+  "💪 選ばれし者！",
+  "🎯 ミッション受諾！",
+  "🔥 パワープレイヤー出勤！",
+  "⭐ 今日のスター！",
+  "🚀 みんなのヒーロー！",
+  "🏅 チーム貢献ポジション",
+  "🧾 伝説の「あと少しだけ」担当！",
+  "🧠 脳内：帰りたい 99%",
+  "🥹 帰宅ワープ失敗者",
+  "⏰ 定時、伝説になりました！",
+  "🍺 本日ラストオーダー係ぃぃ！"
+]
+
+export const SEGMENT_COLORS = [
+  'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+  'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+  'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+  'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
+  'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
+  'linear-gradient(135deg, #30cfd0 0%, #330867 100%)',
+  'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)',
+  'linear-gradient(135deg, #ff9a56 0%, #ff6a88 100%)',
+  'linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)',
+  'linear-gradient(135deg, #ff6e7f 0%, #bfe9ff 100%)',
+  'linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%)',
+  'linear-gradient(135deg, #f8b195 0%, #f67280 100%)',
+  'linear-gradient(135deg, #813416 0%, #ebe1e2 100%)',
+  'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
+  'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
+  'linear-gradient(135deg, #30cfd0 0%, #330867 100%)',
+]
